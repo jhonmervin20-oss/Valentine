@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <style>
+        :root {
+            --primary-pink: #ff85a2;
+            --dark-red: #d32f2f;
+            --btn-width: 120px;
+        }
+
+        body {
+            background-color: #ffebee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            transition: background 0.5s;
+        }
+
+        /* Question Section */
+        #questionSection { text-align: center; z-index: 10; }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 30px;
+            height: 60px; /* Maintains space when No moves */
+        }
+
+        button {
+            width: var(--btn-width);
+            height: 50px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background-color 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn { background-color: #e91e63; color: white; }
+        #yesBtn:hover { transform: scale(1.1); }
+
+        #noBtn { 
+            background-color: #9e9e9e; 
+            color: white; 
+            position: relative; /* Starts in the flow */
+            z-index: 1000;
+        }
+
+        /* Ghost */
+        #ghost {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            z-index: 5;
+            text-align: center;
+            opacity: 0.6;
+        }
+
+        /* Envelope & Letter */
+        #celebration { display: none; text-align: center; }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background-color: #f44336;
+            margin: 120px auto 0;
+            border-radius: 0 0 10px 10px;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .envelope-wrapper::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            border-top: 100px solid #ef5350;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            transform-origin: top;
+            transition: 0.5s;
+            z-index: 6;
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 5px;
+            left: 15px;
+            width: 250px;
+            height: 150px;
+            background: white;
+            z-index: 2;
+            transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 20px;
+            box-sizing: border-box;
+            opacity: 0;
+            border: 1px solid #eee;
+        }
+
+        /* Animations */
+        .open.envelope-wrapper::after { transform: rotateX(180deg); z-index: 1; }
+        .open .letter { transform: translateY(-180px); opacity: 1; z-index: 10; height: 260px; }
+
+        .heart {
+            position: fixed;
+            font-size: 25px;
+            color: #ff4081;
+            pointer-events: none;
+            animation: floatUp 3s linear forwards;
+            z-index: 100;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="questionSection">
+        <h1 id="mainHeading">Will you be my Valentine? 🌹</h1>
+        <div class="button-group">
+            <button id="yesBtn" onclick="showLove()">YES</button>
+            <button id="noBtn" onmouseover="moveButton()">NO</button>
+        </div>
+    </div>
+
+    <div id="ghost">👻<br><span style="font-size: 20px;">I AM UNSTOPPABLE</span></div>
+
+    <div id="celebration">
+        <h2 style="color: #d32f2f;">Yay! I knew it! ❤️<br><small>Click the envelope below</small></h2>
+        <div id="env" class="envelope-wrapper" onclick="openEnvelope()">
+            <div class="letter">
+                <h3>For You!</h3>
+                <p>You make my heart skip a beat.</p>
+                <div style="font-size: 3rem;">💐🌹🌷</div>
+                <p><strong>Love you!</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let noCount = 0;
+
+        function moveButton() {
+            noCount++;
+            const noBtn = document.getElementById('noBtn');
+            
+            // Switch to absolute positioning only after the first hover
+            noBtn.style.position = 'absolute';
+            
+            const x = Math.random() * (window.innerWidth - 120);
+            const y = Math.random() * (window.innerHeight - 50);
+            
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+
+            if (noCount >= 6) {
+                document.getElementById('ghost').style.display = 'block';
+                document.body.style.backgroundColor = '#90a4ae';
+                document.getElementById('mainHeading').innerText = "GIVE UP! Say Yes! 💀";
+            }
+        }
+
+        function showLove() {
+            document.getElementById('questionSection').style.display = 'none';
+            document.getElementById('ghost').style.display = 'none';
+            document.body.style.backgroundColor = '#ffebee';
+            document.getElementById('celebration').style.display = 'block';
+        }
+
+        function openEnvelope() {
+            const env = document.getElementById('env');
+            if (!env.classList.contains('open')) {
+                env.classList.add('open');
+                spawnHearts();
+            }
+        }
+
+        function spawnHearts() {
+            for(let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = "❤️";
+                    heart.className = 'heart';
+                    heart.style.left = Math.random() * 100 + "vw";
+                    heart.style.top = "100vh";
+                    heart.style.animationDuration = (Math.random() * 2 + 2) + "s";
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 3000);
+                }, i * 100);
+            }
+        }
+    </script>
+</body>
+</html>
